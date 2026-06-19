@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduMetric - Teacher Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- ===== LOGIN SCREEN (no name field — single click to start) ===== -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <h1>EduMetric</h1>
+            <p>Teacher Dashboard for Quiz &amp; Finance Management</p>
+            <form class="login-form" onsubmit="handleLogin(event)">
+                <button type="submit" class="login-btn">Get Started</button>
+            </form>
+            <p style="text-align: center; font-size: 12px; color: var(--on-surface-variant); margin-top: 20px;">
+                A fresh workspace &bull; All data stays in your browser
+            </p>
+        </div>
+    </div>
+
+    <!-- ===== MAIN APP ===== -->
+    <div id="mainApp" style="display: none;">
+        <div class="container">
+            <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+            <!-- SIDEBAR -->
+            <aside class="sidebar" id="sidebar">
+                <div class="logo">
+                    <h1>EduMetric</h1>
+                    <p>TEACHER DASHBOARD</p>
+                </div>
+
+                <nav class="nav">
+                    <button class="nav-item active" onclick="openPage('dashboard', this)">
+                        <span class="material-symbols-outlined">dashboard</span>
+                        Dashboard
+                    </button>
+                    <button class="nav-item" onclick="openPage('quiz', this)">
+                        <span class="material-symbols-outlined">assignment</span>
+                        Quiz
+                    </button>
+                    <button class="nav-item" onclick="openPage('students', this)">
+                        <span class="material-symbols-outlined">people</span>
+                        Students
+                    </button>
+                    <button class="nav-item" onclick="openPage('student-a', this)">
+                        <span class="material-symbols-outlined">person</span>
+                        Student A
+                    </button>
+                    <button class="nav-item" onclick="openPage('finance', this)">
+                        <span class="material-symbols-outlined">account_balance_wallet</span>
+                        Finance Tracker
+                    </button>
+                </nav>
+
+                <button class="cta-button" onclick="openPage('quiz', document.querySelectorAll('.nav-item')[1])">
+                    ➕ New Quiz
+                </button>
+
+                <div class="user-profile">
+                    <div class="user-info">
+                        <div class="user-avatar" id="teacherInitials">T</div>
+                        <div class="user-details">
+                            <h3 id="teacherDisplayName">Teacher</h3>
+                            <p>Administrator</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- MAIN CONTENT -->
+            <main>
+                <div class="header">
+                    <div class="header-left">
+                        <button class="icon-btn menu-toggle" onclick="toggleSidebar()" aria-label="Menu">
+                            <span class="material-symbols-outlined">menu</span>
+                        </button>
+                        <h2 id="pageTitle">Dashboard</h2>
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <button class="icon-btn"><span class="material-symbols-outlined">notifications</span></button>
+                        <button class="icon-btn" onclick="logout()"><span class="material-symbols-outlined">logout</span></button>
+                    </div>
+                </div>
+
+                <!-- ===== DASHBOARD PAGE ===== -->
+                <div id="dashboard" class="page active">
+                    <div class="glass-panel">
+                        <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 16px;">Student Performance Overview</h3>
+                        <p style="font-size: 13px; color: var(--on-surface-variant); margin-bottom: 24px;">English / Language Arts &bull; Grades K–10</p>
+
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <h4>Total Students</h4>
+                                <div class="value" id="totalStudents">0</div>
+                                <div class="subtext">Across all grades</div>
+                            </div>
+                            <div class="stat-card">
+                                <h4>Avg Class Performance</h4>
+                                <div class="value" id="avgPerformance">—</div>
+                                <div class="subtext">Pass Rate</div>
+                            </div>
+                            <div class="stat-card">
+                                <h4>Quizzes Created</h4>
+                                <div class="value" id="quizzesCreated">0</div>
+                                <div class="subtext">This session</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GRADE-WISE PERFORMANCE -->
+                    <div class="glass-panel">
+                        <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 20px;">Grade-Wise Performance</h3>
+                        <table class="performance-table">
+                            <thead>
+                                <tr>
+                                    <th>Grade Level</th>
+                                    <th>Average Performance</th>
+                                    <th>Latest Test</th>
+                                    <th>Students</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gradePerformance"></tbody>
+                        </table>
+                        <div id="gradePerformanceEmpty" class="empty-state">No students yet. Add students from the <strong>Students</strong> tab to see grade-wise performance.</div>
+                    </div>
+
+                    <!-- AI INSIGHT CHATBOT -->
+                    <div class="glass-panel">
+                        <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 16px;">🤖 AI Teaching Assistant</h3>
+                        <p style="font-size: 13px; color: var(--on-surface-variant); margin-bottom: 20px;">Get AI-powered insights for your classroom.</p>
+
+                        <div class="chat-box">
+                            <div class="chat-messages" id="dashboardChat">
+                                <div class="chat-message ai">
+                                    <div class="chat-bubble">Hi! I'm your AI Teaching Assistant. How can I help you with your classroom today?</div>
+                                </div>
+                            </div>
+                            <div class="chat-input-area">
+                                <input type="text" id="dashboardChatInput" placeholder="Ask about your students..." onkeydown="if(event.key==='Enter')sendDashboardChat()">
+                                <button onclick="sendDashboardChat()">Send</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== QUIZ PAGE ===== -->
+                <div id="quiz" class="page">
+                    <div class="glass-panel">
+                        <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 20px;">Quiz Management</h3>
+
+                        <div class="tabs">
+                            <button class="tab-btn active" onclick="switchQuizTab('create-quiz', this)">Create Quiz</button>
+                            <button class="tab-btn" onclick="switchQuizTab('taking-quiz', this)">Taking The Quiz</button>
+                            <button class="tab-btn" onclick="switchQuizTab('grades', this)">Grades</button>
+                            <button class="tab-btn" onclick="switchQuizTab('send-results', this)">Send Results</button>
+                        </div>
+
+                        <!-- CREATE QUIZ TAB -->
+                        <div id="create-quiz" class="tab-content active">
+                            <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 20px;">Create New ELA Quiz</h4>
+
+                            <div class="form-group">
+                                <label>Quiz Title</label>
+                                <input type="text" id="quizTitle" placeholder="e.g., Grade 4 Figurative Language Quiz">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Grade Level (K–10)</label>
+                                <select id="quizGrade" onchange="populateQuizTopics()">
+                                    <option value="">-- Select Grade --</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>ELA Topic</label>
+                                <select id="quizTopic">
+                                    <option value="">-- Select a grade first --</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Question Types</label>
+                                <div class="checkbox-group">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="mcqCheck" checked>
+                                        <label for="mcqCheck">Multiple Choice Questions (MCQ)</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="fillCheck">
+                                        <label for="fillCheck">Fill in the Blanks</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="shortAnswerCheck">
+                                        <label for="shortAnswerCheck">Short Answer Questions</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Difficulty</label>
+                                <div class="difficulty-meter" id="difficultyMeter" data-value="medium">
+                                    <button type="button" class="diff-btn" data-level="easy" onclick="setQuizDifficulty('easy')">🟢 Easy</button>
+                                    <button type="button" class="diff-btn active" data-level="medium" onclick="setQuizDifficulty('medium')">🟡 Medium</button>
+                                    <button type="button" class="diff-btn" data-level="hard" onclick="setQuizDifficulty('hard')">🔴 Hard</button>
+                                </div>
+                                <p style="font-size: 12px; color: var(--on-surface-variant); margin-top: 6px;">Sets the overall difficulty label for this quiz — shown to students on the quiz link and printed on the PDF.</p>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Textbook / Source Material (optional)</label>
+                                <input type="file" id="textbookUpload" accept=".txt,.pdf" onchange="handleTextbookUpload(event)">
+                                <p id="textbookStatus" style="font-size: 12px; color: var(--on-surface-variant); margin-top: 6px;">Accepts .txt or .pdf. Attached as reference material for this quiz — shown to students on the quiz link and printed on the PDF so they know what to study from.</p>
+                                <div id="textbookPreview" style="display:none; margin-top: 10px; background: var(--surface-bright); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 10px 12px;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <strong id="textbookFileName" style="font-size: 13px;"></strong>
+                                        <button type="button" class="btn-small" onclick="removeTextbook()">Remove</button>
+                                    </div>
+                                    <p id="textbookCharCount" style="font-size: 12px; color: var(--on-surface-variant); margin-top: 4px;"></p>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Notes — Section Focus (optional)</label>
+                                <textarea id="quizNotes" rows="4" placeholder="e.g., Focus on Chapter 3, pages 40-55 — figurative language in narrative poetry. Emphasize simile vs. metaphor."></textarea>
+                                <p style="font-size: 12px; color: var(--on-surface-variant); margin-top: 6px;">Elaborate on which part of the textbook this quiz covers. Shown alongside the textbook reference to students and on the printed PDF.</p>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Number of Questions</label>
+                                <input type="number" id="numQuestions" value="5" min="1" max="100">
+                                <p style="font-size: 12px; color: var(--on-surface-variant); margin-top: 6px;">Up to 100 questions. Each topic has 5 curated questions in the bank — requesting more than the bank's unique total will reuse questions in a fresh shuffled order with randomized answer-choice positions, so the quiz never just repeats the same 5 verbatim.</p>
+                            </div>
+
+                            <button class="btn-primary" onclick="generateQuestions()">Generate Questions</button>
+                        </div>
+
+                        <!-- TAKING THE QUIZ TAB -->
+                        <div id="taking-quiz" class="tab-content">
+                            <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 20px;">How Students Will Take The Quiz</h4>
+
+                            <div class="two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+                                <div class="card" onclick="launchPlatform()">
+                                    <h3>🖥️ Platform Launch</h3>
+                                    <p>Generate a shareable external link so students can take the quiz online with automatic grading. Students will click <strong>Submit Test</strong> to submit their answers.</p>
+                                </div>
+                                <div class="card" onclick="printQuiz()">
+                                    <h3>🖨️ Print Version</h3>
+                                    <p>Generate a high-quality printable PDF (with answer key) for paper-based testing.</p>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Saved Quizzes</label>
+                                <div id="savedQuizzesList"></div>
+                            </div>
+                        </div>
+
+                        <!-- GRADES TAB -->
+                        <div id="grades" class="tab-content">
+                            <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 20px;">Manage Student Grades</h4>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                                <div class="form-group">
+                                    <label>Select Grade Level</label>
+                                    <select id="gradesGradeSelect" onchange="loadGradesForGrade()">
+                                        <option value="">-- Choose Grade --</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>What Quiz (Optional)</label>
+                                    <select id="gradesQuizSelect" onchange="loadGradesForGrade()">
+                                        <option value="">-- All Quizzes --</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div id="gradesStudentsContainer" style="margin-top: 20px;"></div>
+
+                            <div id="gradesEmpty" class="empty-state" style="margin-top: 20px;">Select a grade level to manage student scores.</div>
+                        </div>
+
+                        <!-- SEND RESULTS TAB -->
+                        <div id="send-results" class="tab-content">
+                            <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 20px;">Send Results to Guardians</h4>
+
+                            <div class="form-group">
+                                <label>Select Grade Level</label>
+                                <select id="gradeSelect" onchange="loadGradeStudents()">
+                                    <option value="">-- Choose Grade --</option>
+                                </select>
+                            </div>
+
+                            <div id="gradeStudentsList" style="margin-top: 24px;"></div>
+
+                            <button class="btn-primary" onclick="sendSMS()">📱 Send SMS to All Guardians</button>
+                            <div class="success-msg" id="smsSuccess">✓ Results sent successfully!</div>
+                        </div>
+                    </div>
+
+                    <!-- QUESTIONS DISPLAY WITH ANSWER EDITING -->
+                    <div id="questionsSection" style="display: none; margin-top: 24px;">
+                        <div class="glass-panel">
+                            <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 20px;">Review Quiz Questions &amp; Answers</h3>
+                            <p style="font-size: 13px; color: var(--on-surface-variant); margin-bottom: 20px;">✏️ Correct answers are pre-filled from the ELA curriculum. Edit any question or answer below before saving.</p>
+                            <div id="questionsContainer"></div>
+                            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                                <button class="btn-primary" onclick="saveQuiz()">✓ Save Quiz with Answers</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== STUDENTS PAGE ===== -->
+                <div id="students" class="page">
+                    <div class="glass-panel">
+                        <div class="tabs">
+                            <button class="tab-btn active" onclick="switchStudentsTab('all-students', this)">All Students</button>
+                            <button class="tab-btn" onclick="switchStudentsTab('student-progress', this)">Students Progress</button>
+                        </div>
+
+                        <!-- ALL STUDENTS TAB -->
+                        <div id="all-students" class="tab-content active">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 12px; flex-wrap: wrap;">
+                                <div>
+                                    <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 4px;">Manage Students</h3>
+                                    <p style="font-size: 13px; color: var(--on-surface-variant);">Total: <span id="totalStudentCount">0</span></p>
+                                </div>
+                                <button class="btn-primary" onclick="openAddStudentModal()">+ Add Student</button>
+                            </div>
+
+                            <div id="studentsList"></div>
+                            <div id="studentsEmpty" class="empty-state">No students yet. Click <strong>+ Add Student</strong> to begin.</div>
+                        </div>
+
+                        <!-- STUDENTS PROGRESS TAB -->
+                        <div id="student-progress" class="tab-content">
+                            <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 20px;">Students Progress</h3>
+                            <p style="font-size: 13px; color: var(--on-surface-variant); margin-bottom: 20px;">Quizzes taken on the external Quiz Link (with name, grade &amp; batch entered by the student) sync here automatically.</p>
+
+                            <div style="background: var(--surface); border-radius: 12px; padding: 16px; margin-bottom: 20px;">
+                                <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px;">Import Result Code</label>
+                                <p style="font-size: 12px; color: var(--on-surface-variant); margin-bottom: 10px;">If a student took the quiz on a different device/browser than this dashboard, they'll see a <strong>Result Code</strong> after submitting. Paste it here to bring their score into Student Progress.</p>
+                                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                    <input type="text" id="resultCodeInput" placeholder="Paste result code here..." style="flex: 1; min-width: 220px; padding: 10px; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; background: var(--surface-bright); color: var(--on-surface);">
+                                    <button class="btn-primary" onclick="importResultCode()">Import</button>
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 16px;">
+                                <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px;">Filter by Quiz</label>
+                                <select id="progressQuizFilter" onchange="updateProgressTable()" style="padding: 8px; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; background: var(--surface-bright); color: var(--on-surface); width: 250px;">
+                                    <option value="">-- All Quizzes --</option>
+                                </select>
+                            </div>
+
+                            <table class="performance-table">
+                                <thead>
+                                    <tr>
+                                        <th>Student Name</th>
+                                        <th>Grade</th>
+                                        <th>Batch</th>
+                                        <th>What Quiz</th>
+                                        <th>Quiz Score</th>
+                                        <th>GPA</th>
+                                        <th>Progress</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="progressTableBody"></tbody>
+                            </table>
+                            <div id="progressEmpty" class="empty-state">No student progress to display yet.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== STUDENT A PAGE ===== -->
+                <div id="student-a" class="page">
+                    <div class="glass-panel">
+                        <div id="studentAHeader" style="padding: 16px; background: var(--surface); border-radius: 12px; margin-bottom: 24px; display: none;">
+                            <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 8px;" id="studentAName">Student Name</h3>
+                            <p style="font-size: 13px; color: var(--on-surface-variant);">Grade: <span id="studentAGrade">--</span> • Batch: <span id="studentABatch">--</span> • 📱 <span id="studentAPhone">--</span></p>
+                        </div>
+
+                        <div id="studentAEmpty" class="empty-state">
+                            🎯 Select a student from the <strong>Students</strong> page to view their individual dashboard.
+                        </div>
+
+                        <div id="studentAContent" style="display: none;">
+                            <div class="tabs">
+                                <button class="tab-btn active" onclick="switchStudentTab('student-dashboard', this)">Dashboard</button>
+                                <button class="tab-btn" onclick="switchStudentTab('quiz-history', this)">Quiz History</button>
+                                <button class="tab-btn" onclick="switchStudentTab('student-create-quiz', this)">Create Quiz</button>
+                                <button class="tab-btn" onclick="switchStudentTab('materials', this)">Materials</button>
+                            </div>
+
+                            <!-- DASHBOARD TAB -->
+                            <div id="student-dashboard" class="tab-content active">
+                                <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 20px;">Student Results &amp; Analytics</h4>
+
+                                <div class="stats-grid">
+                                    <div class="stat-card">
+                                        <h4>Quiz Score</h4>
+                                        <div class="value" id="studentScore">--</div>
+                                        <div class="subtext">Latest Assessment</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <h4>GPA</h4>
+                                        <div class="value" id="studentGPA">--</div>
+                                        <div class="subtext">Overall</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <h4>Quizzes Completed</h4>
+                                        <div class="value" id="studentQuizzesCount">0</div>
+                                        <div class="subtext">This Month</div>
+                                    </div>
+                                </div>
+
+                                <h4 style="font-size: 16px; font-weight: 600; margin-top: 24px; margin-bottom: 16px;">AI Insights for This Student</h4>
+                                <div style="background: var(--surface); border-left: 3px solid var(--primary); border-radius: 8px; padding: 16px; margin-bottom: 24px;">
+                                    <p style="font-size: 13px; color: var(--on-surface);" id="studentAIInsight">AI Insights will appear here for the selected student.</p>
+                                </div>
+
+                                <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">AI Teaching Assistant for Material Generation</h4>
+                                <div class="chat-box">
+                                    <div class="chat-messages" id="studentChat">
+                                        <div class="chat-message ai">
+                                            <div class="chat-bubble">Hi! I'm here to help generate study materials. What would you like to create?</div>
+                                        </div>
+                                    </div>
+                                    <div class="chat-input-area">
+                                        <input type="text" id="studentChatInput" placeholder="Ask for study guides, flashcards..." onkeydown="if(event.key==='Enter')sendStudentChat()">
+                                        <button onclick="sendStudentChat()">Send</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- QUIZ HISTORY TAB -->
+                            <div id="quiz-history" class="tab-content">
+                                <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">Quiz History</h4>
+                                <table class="performance-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Quiz Title</th>
+                                            <th>Date</th>
+                                            <th>Score</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="studentQuizHistory">
+                                        <tr><td colspan="4" style="text-align: center; color: var(--on-surface-variant);">No quizzes completed yet</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- CREATE QUIZ TAB -->
+                            <div id="student-create-quiz" class="tab-content">
+                                <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 20px;">Create a Custom Quiz for This Student</h4>
+
+                                <div class="form-group">
+                                    <label>Grade Level (K–10)</label>
+                                    <select id="studentQuizGrade" onchange="populateStudentQuizTopics()">
+                                        <option value="">-- Select Grade --</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>ELA Topic</label>
+                                    <select id="studentQuizTopic">
+                                        <option value="">-- Select a grade first --</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Number of Questions</label>
+                                    <input type="number" id="studentNumQuestions" value="5" min="1" max="25">
+                                </div>
+
+                                <button class="btn-primary" onclick="createStudentQuiz()">Create Quiz</button>
+                            </div>
+
+                            <!-- MATERIALS TAB -->
+                            <div id="materials" class="tab-content">
+                                <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 20px;">Generate Study Materials</h4>
+
+                                <div class="form-group">
+                                    <label>Grade Level (K–10)</label>
+                                    <select id="materialGrade" onchange="populateMaterialTopics()">
+                                        <option value="">-- Select Grade --</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>ELA Topic</label>
+                                    <select id="materialTopic">
+                                        <option value="">-- Select a grade first --</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Material Type</label>
+                                    <select id="materialType">
+                                        <option>Study Guide</option>
+                                        <option>Flashcards</option>
+                                        <option>Practice Problems</option>
+                                        <option>Summary Notes</option>
+                                    </select>
+                                </div>
+
+                                <button class="btn-primary" onclick="generateMaterial()">Generate Material</button>
+
+                                <div id="generatedMaterial" class="material-output" style="display: none;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
+                                        <h5 id="materialTitle" style="margin: 0;">Study Material</h5>
+                                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                            <button class="btn-small" onclick="downloadMaterial('html')">⬇ Download (HTML)</button>
+                                            <button class="btn-small" onclick="downloadMaterial('txt')">⬇ Download (TXT)</button>
+                                            <button class="btn-small" onclick="printMaterial()">🖨 Print / PDF</button>
+                                        </div>
+                                    </div>
+                                    <div class="material-body" id="materialContent"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== FINANCE TRACKER PAGE ===== -->
+                <div id="finance" class="page">
+                    <div id="financeLoginScreen" style="display: none;">
+                        <div class="glass-panel" style="max-width: 400px; margin: 60px auto;">
+                            <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 16px;">🔐 Finance Tracker Access</h3>
+                            <p style="font-size: 13px; color: var(--on-surface-variant); margin-bottom: 24px;">Enter credentials to access the finance tracker</p>
+
+                            <div class="form-group">
+                                <label>Username</label>
+                                <input type="text" id="financeUsername" placeholder="Username" onkeydown="if(event.key==='Enter')unlockFinance()">
+                            </div>
+                            <div class="form-group">
+                                <label>Password</label>
+                                <input type="password" id="financePassword" placeholder="Password" onkeydown="if(event.key==='Enter')unlockFinance()">
+                            </div>
+
+                            <button class="btn-primary" onclick="unlockFinance()" style="width: 100%;">🔓 Unlock Finance Tracker</button>
+                            <div class="success-msg" id="financeError" style="background: rgba(255,180,171,0.1); border-color: var(--error); color: var(--error);">❌ Invalid credentials. Please try again.</div>
+                        </div>
+                    </div>
+
+                    <div id="financeContent" style="display: none;">
+                        <div class="glass-panel">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 12px; flex-wrap: wrap;">
+                                <div>
+                                    <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 16px;">💰 Finance Tracker - Tuition Fees</h3>
+                                    <p style="font-size: 13px; color: var(--on-surface-variant);">Manage and track all student payments</p>
+                                </div>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <button class="btn-primary" onclick="openAddFinanceModal()">+ Add Payment</button>
+                                    <button class="btn-secondary" onclick="logoutFinance()" style="background: rgba(255,180,171,0.1); border-color: var(--error); color: var(--error);">🔒 Logout</button>
+                                </div>
+                            </div>
+
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <h4>Total Collected</h4>
+                                    <div class="value" id="totalCollected">₹0</div>
+                                    <div class="subtext">This session</div>
+                                </div>
+                                <div class="stat-card">
+                                    <h4>Pending Fees</h4>
+                                    <div class="value" id="pendingFees">₹0</div>
+                                    <div class="subtext" id="pendingCount">From 0 students</div>
+                                </div>
+                                <div class="stat-card">
+                                    <h4>Collection Rate</h4>
+                                    <div class="value" id="collectionRate">—</div>
+                                    <div class="subtext">Overall</div>
+                                </div>
+                            </div>
+
+                            <h4 style="font-size: 16px; font-weight: 600; margin-top: 24px; margin-bottom: 16px;">Student-Wise Fee Status</h4>
+                            <div id="financeList"></div>
+                            <div id="financeEmpty" class="empty-state">No payments recorded yet. Click <strong>+ Add Payment</strong> to start tracking fees.</div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ===== ADD STUDENT MODAL ===== -->
+    <div id="addStudentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Student</h3>
+                <button class="close-btn" onclick="closeModal('addStudentModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Student Name</label>
+                <input type="text" id="newStudentName" placeholder="e.g., Sarah Johnson">
+            </div>
+            <div class="form-group">
+                <label>Grade Level</label>
+                <select id="newStudentGrade"></select>
+            </div>
+            <div class="form-group">
+                <label>Batch/Section</label>
+                <input type="text" id="newStudentBatch" placeholder="e.g., A, B, C, or Section 1">
+            </div>
+            <div class="form-group">
+                <label>Guardian Phone Number</label>
+                <input type="tel" id="newStudentPhone" placeholder="+1 (555) 123-4567">
+            </div>
+            <div class="form-group">
+                <label>Latest Quiz Score % <span style="font-weight:400;color:var(--on-surface-variant)">(optional)</span></label>
+                <input type="number" id="newStudentScore" placeholder="e.g., 88" min="0" max="100">
+            </div>
+            <div class="form-group">
+                <label>GPA <span style="font-weight:400;color:var(--on-surface-variant)">(optional, 0–4)</span></label>
+                <input type="number" id="newStudentGPA" placeholder="e.g., 3.8" min="0" max="4" step="0.1">
+            </div>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <button class="btn-primary" onclick="addStudent()">✓ Add Student</button>
+                <button class="btn-secondary" onclick="closeModal('addStudentModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== EDIT STUDENT MODAL ===== -->
+    <div id="editStudentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Student</h3>
+                <button class="close-btn" onclick="closeModal('editStudentModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Student Name</label>
+                <input type="text" id="editStudentName">
+            </div>
+            <div class="form-group">
+                <label>Grade Level</label>
+                <select id="editStudentGrade"></select>
+            </div>
+            <div class="form-group">
+                <label>Batch/Section</label>
+                <input type="text" id="editStudentBatch">
+            </div>
+            <div class="form-group">
+                <label>Guardian Phone Number</label>
+                <input type="tel" id="editStudentPhone">
+            </div>
+            <div class="form-group">
+                <label>Latest Quiz Score % <span style="font-weight:400;color:var(--on-surface-variant)">(optional)</span></label>
+                <input type="number" id="editStudentScore" min="0" max="100">
+            </div>
+            <div class="form-group">
+                <label>GPA <span style="font-weight:400;color:var(--on-surface-variant)">(optional, 0–4)</span></label>
+                <input type="number" id="editStudentGPA" min="0" max="4" step="0.1">
+            </div>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <button class="btn-primary" onclick="saveStudentEdit()">✓ Save Changes</button>
+                <button class="btn-secondary" onclick="closeModal('editStudentModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ADD FINANCE MODAL ===== -->
+    <div id="addFinanceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Payment</h3>
+                <button class="close-btn" onclick="closeModal('addFinanceModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Student Name</label>
+                <select id="financeStudentName">
+                    <option value="">-- Select Student --</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Amount (₹)</label>
+                <input type="number" id="financeAmount" placeholder="e.g., 2500" min="0">
+            </div>
+            <div class="form-group">
+                <label>Payment Date</label>
+                <input type="date" id="financeDate">
+            </div>
+            <div class="form-group">
+                <label>Payment Status</label>
+                <select id="financeStatus">
+                    <option value="Paid">Paid</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Overdue">Overdue</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <button class="btn-primary" onclick="addFinanceEntry()">✓ Add Payment</button>
+                <button class="btn-secondary" onclick="closeModal('addFinanceModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== QUIZ PICKER MODAL (host / print) ===== -->
+    <div id="quizPickerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="quizPickerTitle">Select a Quiz</h3>
+                <button class="close-btn" onclick="closeModal('quizPickerModal')">&times;</button>
+            </div>
+            <p id="quizPickerSubtitle" style="font-size: 13px; color: var(--on-surface-variant); margin-bottom: 20px;"></p>
+            <div id="quizPickerList"></div>
+        </div>
+    </div>
+
+    <!-- ===== SHARE LINK MODAL ===== -->
+    <div id="shareLinkModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🔗 External Quiz Link</h3>
+                <button class="close-btn" onclick="closeModal('shareLinkModal')">&times;</button>
+            </div>
+            <p style="font-size: 13px; color: var(--on-surface-variant); margin-bottom: 16px;" id="shareQuizName"></p>
+            <p style="font-size: 13px; color: var(--on-surface); margin-bottom: 8px;">Share this link with your students. They can take the quiz online and get an instant score.</p>
+            <div class="share-link-box">
+                <input type="text" id="shareLinkInput" readonly>
+                <button class="btn-primary" onclick="copyShareLink()">Copy</button>
+                <button class="btn-secondary" onclick="openShareLink()">Open</button>
+            </div>
+            <div class="success-msg" id="copySuccess">✓ Link copied to clipboard!</div>
+        </div>
+    </div>
+
+    <script src="js/quiz-bank.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
